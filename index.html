@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#03050c">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RZFFX Panel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: #03050c;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- TELA DE LOGIN (MANTIDA EXATAMENTE IGUAL) --- */
+        .login-container {
+            position: absolute;
+            width: 400px;
+            background: #070b18;
+            border-radius: 20px;
+            border: 1.5px solid #122245;
+            padding: 40px;
+            z-index: 100;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(0, 80, 255, 0.2);
+        }
+
+        .login-title {
+            color: #4da3ff;
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-label {
+            display: block;
+            color: #7a8ba8;
+            font-size: 12px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .input-field {
+            width: 100%;
+            background: #0a1122;
+            border: 1px solid #162648;
+            border-radius: 10px;
+            padding: 12px 15px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-field:focus {
+            border-color: #2f8bff;
+            box-shadow: 0 0 10px rgba(47, 139, 255, 0.3);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(180deg, #0b62d6 0%, #093c8c 100%);
+            border: 1px solid #2b78e4;
+            border-radius: 10px;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 80, 255, 0.4);
+        }
+
+        .error-msg {
+            color: #ff4d4d;
+            font-size: 12px;
+            height: 15px;
+            margin-bottom: 10px;
+            opacity: 0;
+            transition: 0.3s;
+        }
+
+        /* PAINEL PRINCIPAL COM ZOOM AUMENTADO (MAIS LONGE) */
+        .panel-wrapper {
+            display: none;
+            transform: scale(0.75); /* Zoom ajustado para ficar mais longe */
+            transform-origin: center;
+        }
+
+        /* ===== PAINEL PRINCIPAL ===== */
+        .panel {
+            width: 500px;
+            height: 720px;
+            background: #070b18;
+            border-radius: 26px;
+            border: 1.5px solid #122245;
+            box-shadow:
+              0 0 30px rgba(0, 80, 255, 0.12),
+              inset 0 0 60px rgba(0, 40, 120, 0.15);
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 122px;
+            background: #050812;
+            border-right: 1px solid #0d1830;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 34px;
+            gap: 26px;
+            position: relative;
+        }
+
+        .nav-btn {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            background: #0a1122;
+            border: 1.5px solid #162648;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #9fb4d4;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .nav-btn.active {
+            background: radial-gradient(circle at 50% 45%, #2a7fff 0%, #0d4ec4 60%, #063a9e 100%);
+            border: 2px solid #55aaff;
+            color: #ffffff;
+            box-shadow:
+              0 0 18px rgba(40, 130, 255, 0.85),
+              0 0 40px rgba(0, 90, 255, 0.45),
+              inset 0 0 14px rgba(150, 210, 255, 0.5);
+        }
+
+        .nav-btn svg {
+            width: 34px;
+            height: 34px;
+        }
+
+        /* CONTEÚDO */
+        .content {
+            flex: 1;
+            padding: 30px 30px 22px 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ABAS */
+        .tab-content {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 26px;
+        }
+
+        .mini-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: #081226;
+            border: 2px solid #1b6fd8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #2f8bff;
+            box-shadow: 0 0 10px rgba(0, 110, 255, 0.35);
+            flex-shrink: 0;
+        }
+
+        .mini-icon svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .title-badge {
+            height: 46px;
+            padding: 0 30px;
+            border-radius: 23px;
+            background: #08152e;
+            border: 1.5px solid #1a4e9e;
+            display: flex;
+            align-items: center;
+            color: #4da3ff;
+            font-weight: 700;
+            font-size: 19px;
+            letter-spacing: 2px;
+        }
+
+        .close-btn {
+            margin-left: auto;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #081226;
+            border: 1.5px solid #182848;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #dbe7ff;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        /* CARDS */
+        .card {
+            background: #081124;
+            border: 1.5px solid #13244a;
+            border-radius: 20px;
+            padding: 0 26px;
+            height: 96px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.45);
+        }
+
+        .card-text {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #eef3ff;
+            letter-spacing: 0.2px;
+        }
+
+        .card-desc {
+            font-size: 13px;
+            color: #7a8ba8;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+
+        /* SWITCH */
+        .switch {
+            position: relative;
+            width: 92px;
+            height: 46px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            inset: 0;
+            background: #1d1f24;
+            border: 1px solid #2c313b;
+            border-radius: 23px;
+            transition: .3s;
+            cursor: pointer;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+        }
+
+        .slider::before {
+            content: "";
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            left: 7px;
+            top: 6px;
+            border-radius: 50%;
+            background: #60656e;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.6);
+            transition: .3s;
+        }
+
+        .switch input:checked + .slider {
+            background: #0d2e66;
+            border-color: #2b76ff;
+            box-shadow: 0 0 12px rgba(0, 110, 255, 0.6);
+        }
+
+        .switch input:checked + .slider::before {
+            transform: translateX(45px);
+            background: #4da3ff;
+            box-shadow: 0 0 10px rgba(77, 163, 255, 0.8);
+        }
+
+        /* FOV */
+        .fov-card {
+            gap: 18px;
+        }
+
+        .fov-track-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .fov-range {
+            -webkit-appearance: none;
+            appearance: none;
+            flex: 1;
+            height: 7px;
+            background: #0e213f;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .fov-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #6fc0ff 0%, #1b86ff 55%, #0b5ed7 100%);
+            border: 1px solid #8fd0ff;
+            cursor: pointer;
+            box-shadow:
+              0 0 14px 4px rgba(30, 140, 255, 0.95),
+              0 0 26px 8px rgba(0, 110, 255, 0.5);
+        }
+
+        .fov-degree {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            min-width: 30px;
+            text-align: right;
+        }
+
+        /* CARD SISTEMA HZ */
+        .hz-card {
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 22px 26px;
+            height: auto;
+            gap: 6px;
+        }
+
+        .hz-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #eef3ff;
+            letter-spacing: 1.5px;
+        }
+
+        .hz-display {
+            font-size: 42px;
+            font-weight: 800;
+            color: #2f8bff;
+            text-shadow: 0 0 15px rgba(40, 130, 255, 0.55);
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .hz-slider-wrap {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hz-range {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 7px;
+            background: #0e213f;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .hz-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #6fc0ff 0%, #1b86ff 55%, #0b5ed7 100%);
+            border: 1px solid #8fd0ff;
+            cursor: pointer;
+            box-shadow:
+              0 0 14px 4px rgba(30, 140, 255, 0.95),
+              0 0 26px 8px rgba(0, 110, 255, 0.5);
+        }
+
+        .hz-labels {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #6e8ab8;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        /* ABA INJEÇÃO */
+        .inject-btn {
+            width: 100%;
+            height: 86px;
+            border-radius: 20px;
+            background: linear-gradient(180deg, #0b62d6 0%, #093c8c 100%);
+            border: 1.5px solid #2b78e4;
+            box-shadow:
+              0 4px 15px rgba(0, 80, 255, 0.35),
+              inset 0 2px 8px rgba(120, 190, 255, 0.25);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            margin-bottom: 18px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .inject-btn:hover {
+            background: linear-gradient(180deg, #1474f0 0%, #0b4aa8 100%);
+            box-shadow: 0 4px 22px rgba(30, 120, 255, 0.55);
+            transform: translateY(-1px);
+        }
+
+        .inject-btn:active {
+            transform: translateY(1px);
+        }
+
+        .inject-status {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 8px;
+            color: #eef3ff;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .inject-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid #6c7b98;
+            background: transparent;
+            flex-shrink: 0;
+        }
+
+        /* ESPAÇO VAZIO */
+        .spacer {
+            flex: 1;
+        }
+
+        /* FOOTER */
+        .footer {
+            border-top: 1px solid #0f1b33;
+            padding-top: 18px;
+            text-align: center;
+            line-height: 1.35;
+        }
+
+        .footer .rights {
+            font-size: 13px;
+            color: #3e4759;
+            font-weight: 500;
+        }
+
+        .footer .user {
+            font-size: 17px;
+            font-weight: 700;
+            color: #3b82f6;
+            text-shadow: 0 0 10px rgba(50, 130, 255, 0.45);
+            display: block;
+            margin: 2px 0;
+        }
+
+        .footer .king {
+            font-size: 13px;
+            color: #3e4759;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE LOGIN -->
+    <div class="login-container" id="loginScreen">
+        <div class="login-title">RZFFX</div>
+        
+        <div class="input-group">
+            <label class="input-label">SENHA</label>
+            <input type="password" id="passInput" class="input-field" placeholder="Digite sua senha">
+        </div>
+
+        <div class="error-msg" id="errorMsg">Senha incorreta!</div>
+
+        <button class="login-btn" onclick="attemptLogin()">ENTRAR</button>
+    </div>
+
+    <!-- PAINEL (Inicialmente oculto) -->
+    <div class="panel-wrapper" id="panelContainer">
+        <div class="panel">
+
+            <!-- SIDEBAR -->
+            <div class="sidebar">
+                <!-- 1. Mira (Aimbot) -->
+                <div class="nav-btn" id="btn-aimbot" onclick="switchTab('aimbot')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="8"/>
+                        <circle cx="12" cy="12" r="3"/>
+                        <line x1="12" y1="1.5" x2="12" y2="5"/>
+                        <line x1="12" y1="19" x2="12" y2="22.5"/>
+                        <line x1="1.5" y1="12" x2="5" y2="12"/>
+                        <line x1="19" y1="12" x2="22.5" y2="12"/>
+                    </svg>
+                </div>
+
+                <!-- 2. Engrenagem (Arma) -->
+                <div class="nav-btn" id="btn-arma" onclick="switchTab('arma')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </div>
+
+                <!-- 3. Sliders (Diversos) -->
+                <div class="nav-btn" id="btn-diversos" onclick="switchTab('diversos')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="4" y1="7" x2="20" y2="7"/>
+                        <line x1="4" y1="12" x2="20" y2="12"/>
+                        <line x1="4" y1="17" x2="20" y2="17"/>
+                        <circle cx="9" cy="7" r="2" fill="#0a1122"/>
+                        <circle cx="15" cy="12" r="2" fill="#0a1122"/>
+                        <circle cx="10" cy="17" r="2" fill="#0a1122"/>
+                    </svg>
+                </div>
+
+                <!-- 4. Cubo (Injeção) -->
+                <div class="nav-btn" id="btn-injecao" onclick="switchTab('injecao')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                        <line x1="12" y1="22.08" x2="12" y2="12"/>
+                    </svg>
+                </div>
+
+            </div>
+
+            <!-- CONTEÚDO -->
+            <div class="content">
+
+                <!-- ===== ABA AIMBOT (PRIMEIRA ABA - ATIVA POR PADRÃO) ===== -->
+                <div class="tab-content active" id="tab-aimbot">
+                    <div class="header">
+                        <div class="mini-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <circle cx="12" cy="12" r="8"/>
+                                <circle cx="12" cy="12" r="3"/>
+                                <line x1="12" y1="1.5" x2="12" y2="5"/>
+                                <line x1="12" y1="19" x2="12" y2="22.5"/>
+                                <line x1="1.5" y1="12" x2="5" y2="12"/>
+                                <line x1="19" y1="12" x2="22.5" y2="12"/>
+                            </svg>
+                        </div>
+                        <div class="title-badge">AIMBOT</div>
+                        <div class="close-btn">✕</div>
+                    </div>
+
+                    <div class="card">
+                        <span class="card-title">Aimbot</span>
+                        <label class="switch">
+                            <input type="checkbox">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="card">
+                        <span class="card-title">Precisão Full</span>
+                        <label class="switch">
+                            <input type="checkbox">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <!-- FOV de 0 a 10 -->
+                    <div class="card fov-card">
+                        <span class="card-title">FOV</span>
+                        <div class="fov-track-wrap">
+                            <input type="range" min="0" max="10" step="1" value="0" class="fov-range" id="fovRange">
+                            <span class="fov-degree" id="fovDegree">0°</span>
+                        </div>
+                    </div>
+
+                    <div class="spacer"></div>
+                </div>
+
+                <!-- ===== ABA ARMA ===== -->
+                <div class="tab-content" id="tab-arma">
+                    <div class="header">
+                        <div class="mini-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                            </svg>
+                        </div>
+                        <div class="title-badge">ARMA</div>
+                        <div class="close-btn">✕</div>
+                    </div>
+
+                    <div class="card" style="height: auto; padding: 18px 26px;">
+                        <div class="card-text">
+                            <span class="card-title">Diminuir Recuo</span>
+                            <span class="card-desc">Remover o recuo das<br>armas.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="card" style="height: auto; padding: 18px 26px;">
+                        <div class="card-text">
+                            <span class="card-title">Aumentar Precisão</span>
+                            <span class="card-desc">Aumentar Precisão em<br>todas as armas.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="spacer"></div>
+                </div>
+
+                <!-- ===== ABA DIVERSOS ===== -->
+                <div class="tab-content" id="tab-diversos">
+                    <div class="header">
+                        <div class="mini-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="4" y1="7" x2="20" y2="7"/>
+                                <line x1="4" y1="12" x2="20" y2="12"/>
+                                <line x1="4" y1="17" x2="20" y2="17"/>
+                                <circle cx="9" cy="7" r="2" fill="#081226"/>
+                                <circle cx="15" cy="12" r="2" fill="#081226"/>
+                                <circle cx="10" cy="17" r="2" fill="#081226"/>
+                            </svg>
+                        </div>
+                        <div class="title-badge">DIVERSOS</div>
+                        <div class="close-btn">✕</div>
+                    </div>
+
+                    <div class="card" style="height: auto; padding: 18px 26px;">
+                        <div class="card-text">
+                            <span class="card-title">Forçar 120 FPS</span>
+                            <span class="card-desc">Desbloquear taxa de<br>quadros máxima.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="card" style="height: auto; padding: 18px 26px;">
+                        <div class="card-text">
+                            <span class="card-title">Remover Input Lag</span>
+                            <span class="card-desc">remover até 70% de lag</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="card" style="height: auto; padding: 18px 26px;">
+                        <div class="card-text">
+                            <span class="card-title">Otimizar</span>
+                            <span class="card-desc">Habilitar Otimização e<br>atualização customizada.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="card hz-card">
+                        <div class="hz-title">SISTEMA HZ</div>
+                        <div class="hz-display" id="hzDisplay">120Hz</div>
+                        <div class="hz-slider-wrap">
+                            <input type="range" min="0" max="2" step="1" value="1" class="hz-range" id="hzRange">
+                            <div class="hz-labels">
+                                <span>80Hz</span>
+                                <span>120Hz</span>
+                                <span>144Hz</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="spacer"></div>
+                </div>
+
+                <!-- ===== ABA INJEÇÃO ===== -->
+                <div class="tab-content" id="tab-injecao">
+                    <div class="header">
+                        <div class="mini-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                                <line x1="12" y1="22.08" x2="12" y2="12"/>
+                            </svg>
+                        </div>
+                        <div class="title-badge">💉 INJEÇÃO</div>
+                        <div class="close-btn">✕</div>
+                    </div>
+
+                    <button class="inject-btn" onclick="injectFF()">
+                        INJETAR FF NORMAL
+                    </button>
+
+                    <button class="inject-btn" onclick="injectFFMax()">
+                        INJETAR NO FF MAX
+                    </button>
+
+                    <div class="inject-status">
+                        <div class="inject-circle"></div>
+                        <span id="injectStatusText">Aguardando injeção...</span>
+                    </div>
+
+                    <div class="spacer"></div>
+                </div>
+
+                <!-- FOOTER -->
+                <div class="footer">
+                    <div class="rights">Todos os direitos reservados</div>
+                    <span class="user">@rzffx</span>
+                    <div class="king">King FF</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- LÓGICA DE LOGIN ---
+        function attemptLogin() {
+            const pass = document.getElementById('passInput').value;
+            const errorMsg = document.getElementById('errorMsg');
+
+            // Senhas permitidas conforme pedido
+            const validPass = (pass === 'rzffx' || pass === 'Otávio' || pass === 'noel' || pass === 'rzffx-67$');
+
+            if (validPass) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('panelContainer').style.display = 'block';
+                
+                // Garante que abre na primeira aba (Aimbot)
+                switchTab('aimbot');
+            } else {
+                errorMsg.style.opacity = '1';
+                setTimeout(() => { errorMsg.style.opacity = '0'; }, 2000);
+            }
+        }
+
+        // Permitir Enter para logar
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                attemptLogin();
+            }
+        });
+
+        // --- SLIDERS E ABAS DO PAINEL ---
+        const fovRange = document.getElementById('fovRange');
+        const fovDegree = document.getElementById('fovDegree');
+        fovRange.addEventListener('input', () => {
+            fovDegree.textContent = fovRange.value + '°';
+        });
+
+        const hzRange = document.getElementById('hzRange');
+        const hzDisplay = document.getElementById('hzDisplay');
+        const hzValues = ['60Hz', '120Hz', '144Hz'];
+
+        hzRange.addEventListener('input', () => {
+            hzDisplay.textContent = hzValues[hzRange.value];
+        });
+
+        function switchTab(tab) {
+            document.getElementById('tab-aimbot').classList.toggle('active', tab === 'aimbot');
+            document.getElementById('tab-arma').classList.toggle('active', tab === 'arma');
+            document.getElementById('tab-diversos').classList.toggle('active', tab === 'diversos');
+            document.getElementById('tab-injecao').classList.toggle('active', tab === 'injecao');
+
+            document.getElementById('btn-aimbot').classList.toggle('active', tab === 'aimbot');
+            document.getElementById('btn-arma').classList.toggle('active', tab === 'arma');
+            document.getElementById('btn-diversos').classList.toggle('active', tab === 'diversos');
+            document.getElementById('btn-injecao').classList.toggle('active', tab === 'injecao');
+        }
+
+        function injectFF() {
+            document.getElementById('injectStatusText').textContent = 'Injetando FF Normal...';
+            window.location.href = 'freefire://';
+        }
+
+        function injectFFMax() {
+            document.getElementById('injectStatusText').textContent = 'Injetando FF Max...';
+            window.location.href = 'freefiremax://';
+        }
+    </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js")
+        .then(() => console.log("Service Worker registrado com sucesso!"))
+        .catch((error) => console.error("Erro ao registrar Service Worker:", error));
+    }
+  </script>
+</body>
+</html>
